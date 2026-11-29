@@ -1,17 +1,15 @@
 set_effect:
-  name: Set effect with direction
-  description: Set LED strip effect with specified direction
   target:
     entity:
       integration: findn_led_ble
+      domain: light
   fields:
     effect:
-      name: Effect
-      description: Name of the effect to apply
       required: true
       example: "Automatic loop"
       selector:
         select:
+          translation_key: effect
           options:
             - "off"
             - "Automatic loop"
@@ -73,13 +71,20 @@ set_effect:
             - "Green running"
             - "Red running"
     direction:
-      name: Direction
-      description: Direction of the effect (forward/backward)
       required: false
       default: forward
       example: forward
       selector:
         select:
+          translation_key: direction
           options:
             - forward
             - backward
+    speed:
+      example: 50
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider

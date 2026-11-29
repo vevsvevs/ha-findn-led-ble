@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Final
 
 from homeassistant.util.color import brightness_to_value, color_RGB_to_hs
 
+from custom_components.findn_led_ble.const import EFFECT_SPEED_MAX, EFFECT_SPEED_MIN
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -81,6 +83,19 @@ class EffectDirection(StrEnum):
 
     FORWARD = auto()
     BACKWARD = auto()
+
+
+def construct_set_direction_cmd(direction: EffectDirection) -> bytes:
+    """Construct a command to change the current effect's direction."""
+    direction_value = 0 if direction == EffectDirection.BACKWARD else 1
+    return bytes([0xBC, 0x7, 0x1, direction_value, 0x55])
+
+
+def construct_set_speed_cmd(speed: int) -> bytes:
+    """Construct a command to change the current effect's speed."""
+    if not EFFECT_SPEED_MIN <= speed <= EFFECT_SPEED_MAX:
+        raise ValueError(f"Effect speed must be {EFFECT_SPEED_MIN}-{EFFECT_SPEED_MAX}")
+    return bytes([0xBC, 0x8, 0x1, speed, 0x55])
 
 
 class FindnLedBLEProtocol:
@@ -165,10 +180,9 @@ class FindnLedBLEProtocol:
     ) -> list[bytes]:
         """Construct command to set effect."""
         effect_byte = self._get_effect_byte(effect_name)
-        direction_value = 0 if direction == EffectDirection.BACKWARD else 1
         return [
             bytes([0xBC, 0x6, 0x2, 0x0, effect_byte, 0x55]),
-            bytes([0xBC, 0x7, 0x1, direction_value, 0x55]),
+            construct_set_direction_cmd(direction),
         ]
 
     def _get_effect_byte(self, effect_name: str) -> int:

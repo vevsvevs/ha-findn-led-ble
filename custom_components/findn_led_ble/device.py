@@ -5,9 +5,12 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Protocol
 
 from custom_components.findn_led_ble.ble import FindnLedBleTransport
+from custom_components.findn_led_ble.const import EFFECT_SPEED_DEFAULT
 from custom_components.findn_led_ble.device_protocol import (
     EffectDirection,
     FindnLedBLEProtocol,
+    construct_set_direction_cmd,
+    construct_set_speed_cmd,
 )
 
 if TYPE_CHECKING:
@@ -55,6 +58,8 @@ class FindnLedState:
     hs: tuple[float, float] = (0, 0)
     brightness: int = 1
     effect: str | None = None
+    direction: EffectDirection = EffectDirection.FORWARD
+    speed: int = EFFECT_SPEED_DEFAULT
 
 
 IDENTIFY_SLEEP_DELAY = 0.2
@@ -75,14 +80,14 @@ class FindnLedDevice:
             advertisement_data,
         )
         self._state: FindnLedState = FindnLedState()
-        self._state_changed_callback: Callable[[], None] | None = None
+        self._state_changed_callbacks: set[Callable[[], None]] = set()
+        self._state_lock: asyncio.Lock = asyncio.Lock()
         self._protocol: FindnLedBLEProtocol = FindnLedBLEProtocol()
 
-    def register_state_changed_callback(
-        self, callback: Callable[[], None] | None
-    ) -> None:
-        """Set the state changed callback."""
-        self._state_changed_callback = callback
+    def subscribe(self, callback: Callable[[], None]) -> Callable[[], None]:
+        """Subscribe to state changes and return an unsubscribe callback."""
+        self._state_changed_callbacks.add(callback)
+        return lambda: self._state_changed_callbacks.discard(callback)
 
     def set_ble_device_and_advertisement_data(
         self, ble_device: BLEDevice, advertisement_data: AdvertisementData
@@ -136,15 +141,17 @@ class FindnLedDevice:
 
     async def turn_on(self) -> None:
         """Turn on."""
-        await self._send_command(self._protocol.turn_on_command)
-        self._state = replace(self._state, power=True)
-        self._async_notify_state_changed()
+        async with self._state_lock:
+            await self._send_command(self._protocol.turn_on_command)
+            self._state = replace(self._state, power=True)
+            self._async_notify_state_changed()
 
     async def turn_off(self) -> None:
         """Turn off."""
-        await self._send_command(self._protocol.turn_off_command)
-        self._state = replace(self._state, power=False)
-        self._async_notify_state_changed()
+        async with self._state_lock:
+            await self._send_command(self._protocol.turn_off_command)
+            self._state = replace(self._state, power=False)
+            self._async_notify_state_changed()
 
     async def set_brightness(self, brightness: int) -> None:
         """Set the brightness."""
@@ -165,14 +172,48 @@ class FindnLedDevice:
         await self.set_hs_color(self._state.hs)
 
     async def set_effect(
-        self, effect_name: str, direction: EffectDirection = EffectDirection.FORWARD
+        self,
+        effect_name: str,
+        direction: EffectDirection = EffectDirection.FORWARD,
+        *,
+        speed: int | None = None,
+        power_on: bool = False,
     ) -> None:
-        """Set the effect."""
-        await self._send_command(
-            self._protocol.construct_set_effect_cmd(effect_name, direction)
-        )
-        self._state = replace(self._state, effect=effect_name)
-        self._async_notify_state_changed()
+        """Set the effect and optionally power on or update its speed."""
+        async with self._state_lock:
+            commands = self._protocol.construct_set_effect_cmd(effect_name, direction)
+            if speed is not None:
+                commands.append(construct_set_speed_cmd(speed))
+            if power_on and not self.is_on:
+                commands.insert(0, self._protocol.turn_on_command)
+            await self._send_command(commands)
+            self._state = replace(
+                self._state,
+                power=power_on or self.is_on,
+                effect=effect_name,
+                direction=direction,
+                speed=self._state.speed if speed is None else speed,
+            )
+            self._async_notify_state_changed()
+
+    async def set_effect_speed(self, speed: int) -> None:
+        """Change effect speed without restarting the effect."""
+        async with self._state_lock:
+            await self._send_command(construct_set_speed_cmd(speed))
+            self._state = replace(self._state, speed=speed)
+            self._async_notify_state_changed()
+
+    async def reverse_effect_direction(self) -> None:
+        """Reverse the current effect without restarting it."""
+        async with self._state_lock:
+            direction = (
+                EffectDirection.BACKWARD
+                if self._state.direction == EffectDirection.FORWARD
+                else EffectDirection.FORWARD
+            )
+            await self._send_command(construct_set_direction_cmd(direction))
+            self._state = replace(self._state, direction=direction)
+            self._async_notify_state_changed()
 
     async def stop(self) -> None:
         """Stop the Findn LED BLE."""
@@ -190,8 +231,8 @@ class FindnLedDevice:
 
     def _async_notify_state_changed(self) -> None:
         """Notify Home Assistant that optimistic state changed."""
-        if self._state_changed_callback:
-            self._state_changed_callback()
+        for callback in tuple(self._state_changed_callbacks):
+            callback()
 
     async def _blink_once(self) -> None:
         """Blink the strip once."""

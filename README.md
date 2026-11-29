@@ -18,6 +18,8 @@ Example of compatible device: [LED strip on Ozon](https://ozon.ru/t/sSplWg5)
 | Platform | Description                                    |
 | -------- | ---------------------------------------------- |
 | `light`  | LED BLE device controlled by this integration. |
+| `number` | Slider for effect speed. |
+| `button` | Reverses the direction of the running effect. |
 
 ## Installation
 
@@ -65,7 +67,9 @@ The integration includes 58 pre-configured effects such as:
 
 ### Using the `set_effect` Service
 
-You can set effects with optional direction control using the `findn_led_ble.set_effect` service.
+The device page has an **Effect speed** slider and a **Reverse effect direction** button. These controls send their own BLE commands without restarting the effect. The integration displays the last speed set in Home Assistant and starts with the app's default of 50 after a reload. Direction starts as forward until Home Assistant sets it.
+
+Use the `findn_led_ble.set_effect` action to start a named effect, including when the strip is off. Direction defaults to `forward`. Set `speed` to an integer from 1 to 100, or omit it to leave the controller's speed setting alone.
 
 **Example service call:**
 
@@ -76,6 +80,7 @@ target:
 data:
   effect: "7 colors flowing water"
   direction: forward # optional: forward or backward
+  speed: 40 # optional: 1 to 100
 ```
 
 **Turn off effect:**
@@ -87,6 +92,12 @@ target:
 data:
   effect: "off"
 ```
+
+### Управление эффектами
+
+На странице устройства доступны ползунок **Скорость эффекта** и кнопка **Сменить направление эффекта**. Они меняют параметры текущего эффекта без повторного запуска. Ползунок показывает последнее значение, заданное в Home Assistant. После перезагрузки интеграции исходные значения — скорость 50 и направление вперёд.
+
+Действие `findn_led_ble.set_effect` может запустить эффект даже на выключенной гирлянде. Параметр `direction` принимает `forward` или `backward`. Необязательный параметр `speed` задаёт скорость от 1 до 100. В интерфейсе названия эффектов переведены. В YAML используются исходные английские значения, поэтому существующие автоматизации продолжают работать.
 
 ## Contributions are welcome
 

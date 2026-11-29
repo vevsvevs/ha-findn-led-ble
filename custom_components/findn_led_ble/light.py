@@ -9,7 +9,11 @@ from homeassistant.core import callback
 from homeassistant.helpers import entity_platform
 
 from custom_components.findn_led_ble import device_protocol
-from custom_components.findn_led_ble.const import SERVICE_SET_EFFECT
+from custom_components.findn_led_ble.const import (
+    EFFECT_SPEED_MAX,
+    EFFECT_SPEED_MIN,
+    SERVICE_SET_EFFECT,
+)
 from custom_components.findn_led_ble.entity import FindnLedEntity
 
 if TYPE_CHECKING:
@@ -21,7 +25,7 @@ EFFECTS_LIST_WITH_OFF = (light.EFFECT_OFF, *device_protocol.EFFECTS_LIST)
 ENTITY_DESCRIPTIONS = (
     light.LightEntityDescription(
         key="findn_led_ble",
-        name="Findn LED BLE strip",
+        translation_key="strip",
         icon="mdi:led-strip-variant",
         has_entity_name=True,
     ),
@@ -33,6 +37,9 @@ def _set_effect_schema() -> Any:  # pyright: ignore[reportExplicitAny]
     return {
         vol.Required("effect"): vol.In(EFFECTS_LIST_WITH_OFF),
         vol.Optional("direction", default="forward"): vol.In(["forward", "backward"]),
+        vol.Optional("speed"): vol.All(
+            int, vol.Range(min=EFFECT_SPEED_MIN, max=EFFECT_SPEED_MAX)
+        ),
     }
 
 
@@ -76,15 +83,16 @@ class FindnLedLight(FindnLedEntity, light.LightEntity):  # pyright: ignore[repor
         """Initialize the light class."""
         super().__init__(entry, device)
         self.entity_description: light.LightEntityDescription = entity_description  # pyright: ignore[reportIncompatibleVariableOverride]
-        self.device.register_state_changed_callback(self._handle_device_update)
         self._attr_supported_features: LightEntityFeature = LightEntityFeature.EFFECT  # pyright: ignore[reportIncompatibleVariableOverride]
         self._attr_effect_list: list[str] | None = list(EFFECTS_LIST_WITH_OFF)
         self._async_update_attrs()
 
     @override
-    async def async_will_remove_from_hass(self) -> None:
-        """Disconnect entity from device state callbacks."""
-        self.device.register_state_changed_callback(None)
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to device state updates."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self.device.subscribe(self._handle_device_update))
+        self._async_update_attrs()
 
     @callback
     def _async_update_attrs(self) -> None:
@@ -132,12 +140,18 @@ class FindnLedLight(FindnLedEntity, light.LightEntity):  # pyright: ignore[repor
         direction: device_protocol.EffectDirection = (
             device_protocol.EffectDirection.FORWARD
         ),
+        speed: int | None = None,
     ) -> None:
-        """Set effect with direction service."""
+        """Start an effect with direction and optional speed."""
         if effect == light.EFFECT_OFF:
             await self.device.clear_effect()
         else:
-            await self.device.set_effect(effect, direction)
+            await self.device.set_effect(
+                effect,
+                device_protocol.EffectDirection(direction),
+                speed=speed,
+                power_on=True,
+            )
 
     @callback
     def _handle_device_update(self) -> None:

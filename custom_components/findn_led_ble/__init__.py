@@ -20,7 +20,7 @@ from custom_components.findn_led_ble.device import FindnLedDevice
 if TYPE_CHECKING:
     from custom_components.findn_led_ble.data import FindnLedConfigEntry
 
-PLATFORMS: tuple[Platform, ...] = (Platform.LIGHT,)
+PLATFORMS: tuple[Platform, ...] = (Platform.LIGHT, Platform.NUMBER, Platform.BUTTON)
 
 
 @callback

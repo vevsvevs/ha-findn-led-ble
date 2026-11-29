@@ -1,0 +1,196 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "data": {
+          "address": "Адрес Bluetooth"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось подключиться к устройству",
+      "unknown": "Неизвестная ошибка"
+    },
+    "abort": {
+      "not_supported": "Устройство не поддерживается",
+      "already_in_progress": "Настройка уже выполняется",
+      "already_configured": "Устройство уже настроено",
+      "no_devices_found": "Совместимые устройства не найдены"
+    }
+  },
+  "entity": {
+    "light": {
+      "strip": {
+        "name": "Светодиодная гирлянда",
+        "state_attributes": {
+          "effect": {
+            "name": "Эффект",
+            "state": {
+              "off": "Без эффекта",
+              "Automatic loop": "Автоматический цикл",
+              "Symphony": "Симфония",
+              "Colorful energy": "Цветная энергия",
+              "Colorful jumps": "Цветные скачки",
+              "7 colors stobe": "Семицветный стробоскоп",
+              "7 colors gradient": "Семицветный градиент",
+              "Colorful fluttering": "Цветное мерцание",
+              "Red-green-blue fluttering": "Красно-зелёно-синее мерцание",
+              "Colorful brushing": "Многоцветная заливка",
+              "Red-green-blue color brushing": "Красно-зелёно-синяя заливка",
+              "Yellow-cyan-purple color brushing": "Жёлто-бирюзово-фиолетовая заливка",
+              "Colorful brush color brush closed-pull": "Цветная заливка со сжатием и расширением",
+              "White opening-closing": "Белое сжатие и расширение",
+              "Puprle opening-closing": "Фиолетовое сжатие и расширение",
+              "Cyan opening-closing": "Бирюзовое сжатие и расширение",
+              "Yellow opening-closing": "Жёлтое сжатие и расширение",
+              "Blue opening-closing": "Синее сжатие и расширение",
+              "Green opening-closing": "Зелёное сжатие и расширение",
+              "Red opening-closing": "Красное сжатие и расширение",
+              "Yellow-cyan-purple opening-closing": "Жёлто-бирюзово-фиолетовое сжатие и расширение",
+              "Red-green-blue opening-closing": "Красно-зелёно-синее сжатие и расширение",
+              "7 colors opening-closing": "Семицветное сжатие и расширение",
+              "7 colors light-dark transition": "Семицветное плавное затухание",
+              "Blue-red-green light-dark transition": "Сине-красно-зелёное плавное затухание",
+              "Violent-green-yellow light-dark transition": "Фиолетово-зелёно-жёлтое плавное затухание",
+              "6 colors light-dark transition red": "Шесть цветов с переходом к красному",
+              "6 colors light-dark transition green": "Шесть цветов с переходом к зелёному",
+              "6 colors light-dark transition blue": "Шесть цветов с переходом к синему",
+              "6 colors light-dark transition cyan": "Шесть цветов с переходом к бирюзовому",
+              "6 colors light-dark transition yellow": "Шесть цветов с переходом к жёлтому",
+              "6 colors light-dark transition purple": "Шесть цветов с переходом к фиолетовому",
+              "6 colors light-dark transition white": "Шесть цветов с переходом к белому",
+              "Blue-purple running water": "Сине-фиолетовая волна",
+              "Yellow-cyan running water": "Жёлто-бирюзовая волна",
+              "Yellow-blue running water": "Жёлто-синяя волна",
+              "Green-blue running water": "Зелёно-синяя волна",
+              "Red-green running water": "Красно-зелёная волна",
+              "Purple-green-yellow running water": "Фиолетово-зелёно-жёлтая волна",
+              "Blue-green-red running water": "Сине-зелёно-красная волна",
+              "7 colors flowing water": "Семицветная волна",
+              "7 colors tailing": "Семицветный огонь со шлейфом",
+              "Red tailing": "Красный огонь со шлейфом",
+              "Green tailing": "Зелёный огонь со шлейфом",
+              "Blue tailing": "Синий огонь со шлейфом",
+              "Yellow tailing": "Бирюзовый огонь со шлейфом",
+              "Cyan tailing": "Жёлтый огонь со шлейфом",
+              "Purple tailing": "Фиолетовый огонь со шлейфом",
+              "White tailing": "Белый огонь со шлейфом",
+              "7 colors running": "Семицветный бегущий огонь",
+              "Blue-green-red running": "Сине-зелёно-красный бегущий огонь",
+              "Purple-cyan-yellow running": "Фиолетово-бирюзово-жёлтый бегущий огонь",
+              "White running": "Белый бегущий огонь",
+              "Purple running": "Фиолетовый бегущий огонь",
+              "Cyan running": "Бирюзовый бегущий огонь",
+              "Yellow running": "Жёлтый бегущий огонь",
+              "Blue running": "Синий бегущий огонь",
+              "Green running": "Зелёный бегущий огонь",
+              "Red running": "Красный бегущий огонь"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "effect_speed": {
+        "name": "Скорость эффекта"
+      }
+    },
+    "button": {
+      "reverse_effect_direction": {
+        "name": "Сменить направление эффекта"
+      }
+    }
+  },
+  "selector": {
+    "effect": {
+      "options": {
+        "off": "Без эффекта",
+        "Automatic loop": "Автоматический цикл",
+        "Symphony": "Симфония",
+        "Colorful energy": "Цветная энергия",
+        "Colorful jumps": "Цветные скачки",
+        "7 colors stobe": "Семицветный стробоскоп",
+        "7 colors gradient": "Семицветный градиент",
+        "Colorful fluttering": "Цветное мерцание",
+        "Red-green-blue fluttering": "Красно-зелёно-синее мерцание",
+        "Colorful brushing": "Многоцветная заливка",
+        "Red-green-blue color brushing": "Красно-зелёно-синяя заливка",
+        "Yellow-cyan-purple color brushing": "Жёлто-бирюзово-фиолетовая заливка",
+        "Colorful brush color brush closed-pull": "Цветная заливка со сжатием и расширением",
+        "White opening-closing": "Белое сжатие и расширение",
+        "Puprle opening-closing": "Фиолетовое сжатие и расширение",
+        "Cyan opening-closing": "Бирюзовое сжатие и расширение",
+        "Yellow opening-closing": "Жёлтое сжатие и расширение",
+        "Blue opening-closing": "Синее сжатие и расширение",
+        "Green opening-closing": "Зелёное сжатие и расширение",
+        "Red opening-closing": "Красное сжатие и расширение",
+        "Yellow-cyan-purple opening-closing": "Жёлто-бирюзово-фиолетовое сжатие и расширение",
+        "Red-green-blue opening-closing": "Красно-зелёно-синее сжатие и расширение",
+        "7 colors opening-closing": "Семицветное сжатие и расширение",
+        "7 colors light-dark transition": "Семицветное плавное затухание",
+        "Blue-red-green light-dark transition": "Сине-красно-зелёное плавное затухание",
+        "Violent-green-yellow light-dark transition": "Фиолетово-зелёно-жёлтое плавное затухание",
+        "6 colors light-dark transition red": "Шесть цветов с переходом к красному",
+        "6 colors light-dark transition green": "Шесть цветов с переходом к зелёному",
+        "6 colors light-dark transition blue": "Шесть цветов с переходом к синему",
+        "6 colors light-dark transition cyan": "Шесть цветов с переходом к бирюзовому",
+        "6 colors light-dark transition yellow": "Шесть цветов с переходом к жёлтому",
+        "6 colors light-dark transition purple": "Шесть цветов с переходом к фиолетовому",
+        "6 colors light-dark transition white": "Шесть цветов с переходом к белому",
+        "Blue-purple running water": "Сине-фиолетовая волна",
+        "Yellow-cyan running water": "Жёлто-бирюзовая волна",
+        "Yellow-blue running water": "Жёлто-синяя волна",
+        "Green-blue running water": "Зелёно-синяя волна",
+        "Red-green running water": "Красно-зелёная волна",
+        "Purple-green-yellow running water": "Фиолетово-зелёно-жёлтая волна",
+        "Blue-green-red running water": "Сине-зелёно-красная волна",
+        "7 colors flowing water": "Семицветная волна",
+        "7 colors tailing": "Семицветный огонь со шлейфом",
+        "Red tailing": "Красный огонь со шлейфом",
+        "Green tailing": "Зелёный огонь со шлейфом",
+        "Blue tailing": "Синий огонь со шлейфом",
+        "Yellow tailing": "Бирюзовый огонь со шлейфом",
+        "Cyan tailing": "Жёлтый огонь со шлейфом",
+        "Purple tailing": "Фиолетовый огонь со шлейфом",
+        "White tailing": "Белый огонь со шлейфом",
+        "7 colors running": "Семицветный бегущий огонь",
+        "Blue-green-red running": "Сине-зелёно-красный бегущий огонь",
+        "Purple-cyan-yellow running": "Фиолетово-бирюзово-жёлтый бегущий огонь",
+        "White running": "Белый бегущий огонь",
+        "Purple running": "Фиолетовый бегущий огонь",
+        "Cyan running": "Бирюзовый бегущий огонь",
+        "Yellow running": "Жёлтый бегущий огонь",
+        "Blue running": "Синий бегущий огонь",
+        "Green running": "Зелёный бегущий огонь",
+        "Red running": "Красный бегущий огонь"
+      }
+    },
+    "direction": {
+      "options": {
+        "forward": "Вперёд",
+        "backward": "Назад"
+      }
+    }
+  },
+  "services": {
+    "set_effect": {
+      "name": "Установить эффект",
+      "description": "Запускает эффект с выбранным направлением и скоростью, если она задана.",
+      "fields": {
+        "effect": {
+          "name": "Эффект",
+          "description": "Выберите эффект или пункт «Без эффекта», чтобы вернуться к однотонному свету."
+        },
+        "direction": {
+          "name": "Направление",
+          "description": "Направление движения эффекта."
+        },
+        "speed": {
+          "name": "Скорость",
+          "description": "Скорость от 1 до 100. Оставьте поле пустым, чтобы сохранить текущую скорость."
+        }
+      }
+    }
+  }
+}

@@ -33,6 +33,7 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["ALL"]
+external = ["WPS"]
 
 ignore = [
   "ANN401", # Dynamically typed expressions (typing.Any) are disallowed

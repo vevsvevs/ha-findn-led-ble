@@ -14,6 +14,7 @@ class FindnLedEntity(Entity):
     """Base entity for Findn LED BLE."""
 
     _attr_has_entity_name = True
+    _attr_should_poll = False
 
     def __init__(self, entry: FindnLedConfigEntry, device: FindnLedDevice) -> None:
         """Initialize."""

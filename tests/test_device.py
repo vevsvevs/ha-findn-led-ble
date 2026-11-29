@@ -68,9 +68,7 @@ async def test_turn_on_updates_state_after_write() -> None:
     device, transport = _device_with_transport()
     callback_states: list[bool] = []
 
-    device.register_state_changed_callback(
-        lambda: _record_power_state(device, callback_states)
-    )
+    device.subscribe(lambda: _record_power_state(device, callback_states))
 
     await device.turn_on()
 
