@@ -1,10 +1,12 @@
 """Tests for Findn LED BLE transport."""
 
+import asyncio
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from bleak.backends.device import BLEDevice
+from bleak.exc import BleakError
 
 from custom_components.findn_led_ble.ble import (
     CharacteristicMissingError,
@@ -15,6 +17,7 @@ if TYPE_CHECKING:
     from bleak.backends.characteristic import BleakGATTCharacteristic
 
 EXPECTED_WRITE_COUNT = 2
+EXPECTED_CONNECT_COUNT = 3
 
 
 class FakeServices:
@@ -91,3 +94,54 @@ async def test_missing_characteristic_clears_cache() -> None:
 
     client.clear_cache.assert_awaited_once()
     client.disconnect.assert_awaited_once()
+
+
+async def test_restore_idle_link() -> None:  # noqa: WPS210,WPS213,WPS217
+    """Keep the link during idle and retry an unexpected disconnect."""
+    client = FakeClient()
+    replacement = FakeClient()
+    reconnect_attempted = asyncio.Event()
+    transport = FindnLedBleTransport(
+        BLEDevice("AA:BB:CC:DD:EE:FF", "Findn Test", {}), keep_connection=True
+    )
+    connect_results = iter((client, BleakError("Device unavailable"), replacement))
+
+    async def connect(*_args: object, **_kwargs: object) -> FakeClient:  # noqa: WPS430
+        connected_client = next(connect_results)
+        if isinstance(connected_client, BleakError):
+            raise connected_client
+        if connected_client is replacement:
+            reconnect_attempted.set()
+        return connected_client
+
+    try:  # noqa: WPS501
+        with (
+            patch(
+                "custom_components.findn_led_ble.ble.close_stale_connections",
+                new=AsyncMock(),
+            ),
+            patch(
+                "custom_components.findn_led_ble.ble.establish_connection",
+                new=AsyncMock(side_effect=connect),
+            ) as establish_connection,
+            patch("custom_components.findn_led_ble.ble.DISCONNECT_DELAY", 0),
+            patch("custom_components.findn_led_ble.ble.RECONNECT_DELAY", 0),
+        ):
+            await transport.write(b"before disconnect")
+            client.disconnect.assert_not_awaited()
+
+            disconnected = establish_connection.call_args.args[3]
+            client.is_connected = False
+            disconnected(client)
+            await asyncio.wait_for(reconnect_attempted.wait(), timeout=1)
+
+            await transport.write(b"after reconnect")
+            replacement.write_gatt_char.assert_awaited_once()
+            await transport.disconnect()
+            disconnected(replacement)
+            await asyncio.sleep(0)
+            assert establish_connection.await_count == EXPECTED_CONNECT_COUNT
+    finally:
+        await transport.disconnect()
+
+    replacement.disconnect.assert_awaited_once()

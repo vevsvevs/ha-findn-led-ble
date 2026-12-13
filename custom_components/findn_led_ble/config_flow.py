@@ -10,10 +10,20 @@ from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
     async_discovered_service_info,
 )
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_ADDRESS
+from homeassistant.core import callback
 
-from custom_components.findn_led_ble.const import DOMAIN, LOCAL_NAME
+from custom_components.findn_led_ble.const import (
+    CONF_KEEP_CONNECTION,
+    DOMAIN,
+    LOCAL_NAME,
+)
 from custom_components.findn_led_ble.device import FindnLedDevice
 
 logger: Logger = getLogger(__name__)
@@ -28,6 +38,13 @@ class FindnLedConfigFlow(ConfigFlow, domain=DOMAIN):
         """Initialize the config flow."""
         self._discovery_info: BluetoothServiceInfoBleak | None = None
         self._discovered_devices: dict[str, BluetoothServiceInfoBleak] = {}
+
+    @staticmethod
+    @callback
+    @override
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:  # noqa: WPS602
+        """Return the connection options flow."""
+        return FindnLedOptionsFlow()
 
     @override
     async def async_step_bluetooth(
@@ -131,3 +148,26 @@ class FindnLedConfigFlow(ConfigFlow, domain=DOMAIN):
             or discovery.address in self._discovered_devices
             or not discovery.name.startswith(LOCAL_NAME)
         )
+
+
+class FindnLedOptionsFlow(OptionsFlow):
+    """Configure how long the integration keeps its GATT connection."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show or save the connection setting."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title="", data={**self.config_entry.options, **user_input}
+            )
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_KEEP_CONNECTION,
+                    default=self.config_entry.options.get(CONF_KEEP_CONNECTION) is True,
+                ): bool,
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

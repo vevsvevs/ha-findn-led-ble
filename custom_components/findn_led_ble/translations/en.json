@@ -19,6 +19,18 @@
       "no_devices_found": "No compatible devices found"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "keep_connection": "Keep Bluetooth connection open"
+        },
+        "data_description": {
+          "keep_connection": "Keep the GATT connection open between commands and reconnect in the background after a disconnect. If disabled, disconnect after two minutes of inactivity."
+        }
+      }
+    }
+  },
   "entity": {
     "light": {
       "strip": {

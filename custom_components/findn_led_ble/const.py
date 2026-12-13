@@ -1,6 +1,7 @@
 """Constants for findn_led_ble."""
 
 DOMAIN = "findn_led_ble"
+CONF_KEEP_CONNECTION = "keep_connection"
 
 LOCAL_NAME = "GATT--DEMO"
 

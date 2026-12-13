@@ -14,6 +14,8 @@ from homeassistant.const import CONF_ADDRESS, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 
+from custom_components.findn_led_ble.ble import FindnLedBleTransport
+from custom_components.findn_led_ble.const import CONF_KEEP_CONNECTION
 from custom_components.findn_led_ble.data import FindnLedData
 from custom_components.findn_led_ble.device import FindnLedDevice
 
@@ -57,7 +59,9 @@ async def async_setup_entry(
         raise ConfigEntryNotReady(
             "Could not find LED BLE device with address %s", address
         )
-    device = FindnLedDevice(ble_device)
+    keep_connection = entry.options.get(CONF_KEEP_CONNECTION) is True
+    transport = FindnLedBleTransport(ble_device, keep_connection=keep_connection)
+    device = FindnLedDevice(ble_device, transport=transport)
 
     entry.async_on_unload(
         bluetooth.async_register_callback(
@@ -71,9 +75,11 @@ async def async_setup_entry(
     entry.runtime_data = FindnLedData(
         title=entry.title,
         device=device,
+        keep_connection=keep_connection,
     )
 
-    await device.update()
+    if not keep_connection:
+        await device.update()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
@@ -83,6 +89,9 @@ async def async_setup_entry(
             EVENT_HOMEASSISTANT_STOP, partial(_async_stop, device)
         )
     )
+
+    if keep_connection:
+        transport.start_reconnecting()
 
     return True
 
@@ -104,5 +113,9 @@ async def async_reload_entry(
     entry: FindnLedConfigEntry,
 ) -> None:
     """Reload config entry."""
-    if entry.runtime_data.title != entry.title:
+    keep_connection = entry.options.get(CONF_KEEP_CONNECTION) is True
+    if (
+        entry.runtime_data.title != entry.title
+        or entry.runtime_data.keep_connection != keep_connection
+    ):
         await hass.config_entries.async_reload(entry.entry_id)

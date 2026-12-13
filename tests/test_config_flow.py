@@ -1,6 +1,7 @@
 """Tests for the Findn LED BLE config flow."""
 
-from unittest.mock import AsyncMock, patch
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, Mock, patch
 
 from bleak.backends.device import BLEDevice
 from bleak.backends.scanner import AdvertisementData
@@ -10,7 +11,11 @@ from homeassistant.const import CONF_ADDRESS
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.findn_led_ble.const import DOMAIN
+from custom_components.findn_led_ble.ble import FindnLedBleTransport
+from custom_components.findn_led_ble.const import CONF_KEEP_CONNECTION, DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
 
 TEST_ADDRESS = "AA:BB:CC:DD:EE:FF"
 TEST_NAME = "GATT--DEMO"
@@ -144,3 +149,43 @@ async def test_bluetooth_step_for_existing_entry_aborts(
 
     assert flow_result[RESULT_TYPE] is FlowResultType.ABORT
     assert flow_result["reason"] == "already_configured"
+
+
+async def test_connection_option_reloads_integration(  # noqa: WPS210
+    hass: HomeAssistant,
+    enable_custom_integrations: None,  # noqa: ARG001
+) -> None:
+    """Apply the saved setting to an already configured device."""
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_ADDRESS: TEST_ADDRESS})
+    entry.add_to_hass(hass)
+    device = _service_info().device
+    idle_transport = Mock(spec=FindnLedBleTransport(device), address=TEST_ADDRESS)
+    idle_transport.name = TEST_NAME
+    persistent_transport = Mock(spec=FindnLedBleTransport(device), address=TEST_ADDRESS)
+    persistent_transport.name = TEST_NAME
+    with (
+        patch(
+            "custom_components.findn_led_ble.bluetooth.async_ble_device_from_address",
+            return_value=device,
+        ),
+        patch(
+            "custom_components.findn_led_ble.FindnLedBleTransport",
+            side_effect=(idle_transport, persistent_transport),
+        ) as transport,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        form = await hass.config_entries.options.async_init(entry.entry_id)
+        assert form["data_schema"]({}) == {CONF_KEEP_CONNECTION: False}
+        flow_result = await hass.config_entries.options.async_configure(
+            form["flow_id"], {CONF_KEEP_CONNECTION: True}
+        )
+        await hass.async_block_till_done()
+        transport.assert_called_with(device, keep_connection=True)
+
+    assert flow_result[RESULT_TYPE] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_KEEP_CONNECTION] is True
+    idle_transport.ensure_connected.assert_awaited_once()
+    idle_transport.disconnect.assert_awaited_once()
+    persistent_transport.start_reconnecting.assert_called_once()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    persistent_transport.disconnect.assert_awaited_once()

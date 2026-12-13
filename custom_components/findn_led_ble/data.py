@@ -18,3 +18,4 @@ class FindnLedData:
 
     title: str
     device: FindnLedDevice
+    keep_connection: bool
