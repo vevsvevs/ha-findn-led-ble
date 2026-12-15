@@ -57,7 +57,7 @@ async def async_setup_entry(
     )
     if not ble_device:
         raise ConfigEntryNotReady(
-            "Could not find LED BLE device with address %s", address
+            f"Could not find LED BLE device with address {address}"
         )
     keep_connection = entry.options.get(CONF_KEEP_CONNECTION) is True
     transport = FindnLedBleTransport(ble_device, keep_connection=keep_connection)
